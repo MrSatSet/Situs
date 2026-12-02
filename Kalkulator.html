@@ -1,364 +1,208 @@
 <!DOCTYPE html>
-<html lang="id" class="light">
+<html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kalkulator Serbaguna</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','-apple-system','sans-serif']}}}}</script>
+<title>Konversi Jam & Menit - Offline</title>
 <style>
-.fade-slide-in{animation:f .3s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-input[type=number]{-moz-appearance:textfield}
+:root{--pb:#1e40af;--sb:#2563eb;--lb:#eff6ff;--bb:#bfdbfe;--bg:linear-gradient(135deg,#f0f9ff,#e0f2fe);--cb:#fff;--td:#0f172a;--tm:#475569;--er:#dc2626;--eb:#fef2f2;--sg:#16a34a;--sm:0 2px 4px rgba(15,23,42,.05);--md:0 10px 25px -5px rgba(30,64,175,.1),0 8px 10px -6px rgba(30,64,175,.05);--tr:all .2s ease}
+body.dark{--pb:#60a5fa;--sb:#3b82f6;--lb:#1e293b;--bb:#334155;--bg:linear-gradient(135deg,#090d16,#0f172a);--cb:#111827;--td:#f8fafc;--tm:#94a3b8;--er:#f87171;--eb:rgba(220,38,38,.15);--sg:#22c55e;--sm:0 2px 4px rgba(0,0,0,.3);--md:0 10px 25px -5px rgba(0,0,0,.5)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--td);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;line-height:1.5}
+.app{width:100%;max-width:480px;background:var(--cb);border-radius:20px;box-shadow:var(--md);border:1px solid var(--bb);overflow:hidden;transition:var(--tr)}
+header{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;padding:24px 20px;text-align:center;position:relative}
+body.dark header{background:linear-gradient(135deg,#0f172a,#1e3a8a);border-bottom:1px solid #1e293b}
+.b-th{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.25);width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--tr)}
+.b-th:hover{background:rgba(255,255,255,.3);transform:scale(1.08)}
+.h-ic{width:44px;height:44px;background:rgba(255,255,255,.18);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+header h1{font-size:1.35rem;font-weight:700;margin-bottom:4px}
+header p{font-size:.85rem;color:#dbeafe}
+section{padding:24px 20px}
+.div-s{display:flex;align-items:center;gap:12px;margin:14px 0 18px}
+.div-l{flex:1;height:1px;background:var(--bb)}
+.b-sw{background:var(--lb);color:var(--sb);border:1px solid var(--bb);padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;cursor:pointer;box-shadow:var(--sm);transition:var(--tr)}
+.b-sw:hover{background:var(--sb);color:#fff;border-color:var(--sb)}
+.b-sw svg{transition:transform .3s}
+.b-sw:hover svg{transform:rotate(180deg)}
+.ig{margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ih{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ih label{font-size:.92rem;font-weight:600}
+.bdg{font-size:.75rem;background:var(--lb);color:var(--tm);border:1px solid var(--bb);padding:3px 8px;border-radius:6px;font-weight:500}
+.iw{position:relative;display:flex;align-items:center}
+.ti{width:100%;font-size:1.45rem;font-weight:700;color:var(--td);padding:13px 70px 13px 16px;border:2px solid var(--bb);border-radius:12px;background:var(--cb);outline:none;transition:var(--tr)}
+.ti::placeholder{color:var(--tm);opacity:.6;font-weight:400;font-size:1.05rem}
+.ti:focus{border-color:var(--sb);box-shadow:0 0 0 4px rgba(59,130,246,.15)}
+.ti.act{border-color:var(--sb);background:var(--lb)}
+.ti.err{border-color:var(--er);background:var(--eb)}
+.sfx{position:absolute;right:16px;font-size:.95rem;font-weight:600;color:var(--tm);pointer-events:none}
+.emsg{display:none;align-items:center;gap:6px;color:var(--er);font-size:.82rem;font-weight:500;margin-top:8px;padding:8px 12px;background:var(--eb);border-radius:8px;border-left:3px solid var(--er)}
+.emsg.vis{display:flex}
+.res{background:var(--lb);border:1.5px solid var(--bb);border-radius:12px;padding:18px 16px;margin:18px 0;text-align:center}
+.rcap{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--tm);font-weight:600;margin-bottom:6px}
+.rpri{font-size:1.85rem;font-weight:800;color:var(--pb);word-break:break-word;line-height:1.25}
+.rsec{font-size:.95rem;font-weight:600;color:var(--sb);margin-top:6px;min-height:22px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 16px;font-size:.95rem;font-weight:600;border-radius:12px;border:none;cursor:pointer;transition:var(--tr)}
+.btn:active{transform:scale(.97)}
+.b-cl{background:var(--lb);color:var(--td);border:1px solid var(--bb)}
+.b-cp{background:var(--sb);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.b-cp:hover{background:var(--pb)}
+.b-cp.ok{background:var(--sg)}
+.qex{margin-top:20px;padding-top:16px;border-top:1px solid var(--bb)}
+.qt{font-size:.78rem;font-weight:600;color:var(--tm);margin-bottom:10px;display:block}
+.chp-c{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--cb);border:1px solid var(--bb);color:var(--td);font-size:.8rem;font-weight:500;padding:6px 11px;border-radius:20px;cursor:pointer;transition:var(--tr)}
+.chip:hover{border-color:var(--sb);color:var(--sb);background:var(--lb)}
+footer{text-align:center;margin-top:16px;font-size:.78rem;color:var(--tm)}
+@media(max-width:360px){section{padding:18px 14px}.rpri{font-size:1.55rem}.ti{font-size:1.3rem}.row2,.acts{grid-template-columns:1fr}}
 </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-blue-600 selection:text-white">
-
-<header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
-<div class="max-w-lg mx-auto px-4 h-16 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-600/20">
-<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg>
-</div>
-<div>
-<h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Kalkulator Serbaguna</h1>
-<p class="text-[11px] font-medium text-blue-600 dark:text-blue-400">100% Offline • Mandiri</p>
-</div>
-</div>
-<button id="btnTheme" type="button" aria-label="Ubah Tema" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all active:scale-95">
-<svg class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-<svg class="w-5 h-5 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+<body>
+<main class="app">
+<header>
+<button type="button" class="b-th" id="bTh" title="Ubah Mode Terang / Gelap" aria-label="Ubah Mode Terang / Gelap">
+<svg id="iMn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+<svg id="iSn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
 </button>
-</div>
+<div class="h-ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+<h1>Konversi Satuan Waktu</h1>
+<p>Isi kolom Jam atau Menit untuk konversi otomatis</p>
 </header>
-
-<main class="flex-1 w-full max-w-lg mx-auto px-4 pt-5 pb-28">
-<div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-200/70 dark:bg-slate-800/80 rounded-2xl mb-5">
-<button id="tabUsia" onclick="switchMenu('usia')" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm">
-<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3m5-3v3m5-3v3M7 4h.01M12 4h.01M17 4h.01"/></svg>
-Hitung Usia
-</button>
-<button id="tabWaktu" onclick="switchMenu('waktu')" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
-<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-Jam ke Menit
-</button>
-</div>
-
-<!-- MENU 1: USIA -->
-<section id="secUsia" class="space-y-4 fade-slide-in">
-<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-4">
-<div>
-<h2 class="text-base font-bold text-blue-600 dark:text-blue-400">Kalkulator Hitung Usia</h2>
-<p id="txtToday" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hari ini: -</p>
-</div>
-<div class="space-y-1.5">
-<label for="inLahir" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Pilih Tanggal Lahir</label>
-<div class="relative flex items-center">
-<input type="date" id="inLahir" class="w-full bg-slate-100/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all cursor-pointer">
-<button type="button" onclick="openPicker()" aria-label="Buka Kalender" class="absolute right-2.5 p-2 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900 transition-colors">
-<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-</button>
+<section>
+<div class="ig">
+<div class="ih"><label for="hIn">Format Jam &amp; Menit</label><span class="bdg">(Jam &times; 60) + Menit</span></div>
+<div class="row2">
+<div class="iw"><input type="text" id="hIn" class="ti" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Jumlah Jam"><span class="sfx">jam</span></div>
+<div class="iw"><input type="text" id="emIn" class="ti" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Tambahan Menit"><span class="sfx">menit</span></div>
 </div>
 </div>
-<div id="errUsia" class="hidden items-center gap-2.5 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900/80 text-red-700 dark:text-red-300 text-xs font-medium">
-<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-<span id="errUsiaTxt">Tanggal lahir tidak valid.</span>
+<div class="div-s"><span class="div-l"></span><button type="button" class="b-sw" id="bSw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Tukar Nilai</span></button><span class="div-l"></span></div>
+<div class="ig">
+<div class="ih"><label for="mIn">Total Menit</label><span class="bdg">Menit &divide; 60 = Jam</span></div>
+<div class="iw"><input type="text" id="mIn" class="ti" inputmode="decimal" placeholder="Masukkan total menit (misal: 70)" autocomplete="off"><span class="sfx">menit</span></div>
 </div>
-<div class="grid grid-cols-5 gap-2.5 pt-1">
-<button type="button" onclick="resetUsia()" class="col-span-2 flex items-center justify-center gap-1.5 py-3.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold tracking-wide transition-all active:scale-95">
-<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-RESET
-</button>
-<button type="button" onclick="hitungUsia()" class="col-span-3 py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold tracking-wide shadow-sm shadow-blue-600/25 transition-all active:scale-95">HITUNG USIA</button>
+<div class="emsg" id="eMsg" role="alert"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span id="eTxt"></span></div>
+<div class="res" aria-live="polite"><div class="rcap">Hasil Konversi Lengkap</div><div class="rpri" id="rPri">0 jam = 0 menit</div><div class="rsec" id="rSec">Ketik angka pada kolom Jam atau Menit di atas</div></div>
+<div class="acts">
+<button type="button" class="btn b-cl" id="bCl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Hapus</span></button>
+<button type="button" class="btn b-cp" id="bCp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="cpTxt">Salin Hasil</span></button>
 </div>
-</div>
-
-<div id="cardUsia" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-4 fade-slide-in">
-<div class="flex items-center justify-between gap-2">
-<h3 class="text-base font-bold text-blue-600 dark:text-blue-400">Hasil Perhitungan</h3>
-<button type="button" onclick="copyText(lastUsia,'Hasil perhitungan usia berhasil disalin!')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950 dark:hover:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs font-bold transition-all active:scale-95">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-SALIN HASIL
-</button>
-</div>
-<div class="grid grid-cols-3 gap-2.5">
-<div class="bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 rounded-2xl p-3.5 text-center"><div id="rThn" class="text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-blue-300">0</div><div class="text-xs font-semibold text-blue-600/80 dark:text-blue-400 mt-0.5">Tahun</div></div>
-<div class="bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 rounded-2xl p-3.5 text-center"><div id="rBln" class="text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-blue-300">0</div><div class="text-xs font-semibold text-blue-600/80 dark:text-blue-400 mt-0.5">Bulan</div></div>
-<div class="bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 rounded-2xl p-3.5 text-center"><div id="rHr" class="text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-blue-300">0</div><div class="text-xs font-semibold text-blue-600/80 dark:text-blue-400 mt-0.5">Hari</div></div>
-</div>
-<hr class="border-slate-100 dark:border-slate-800">
-<div>
-<p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2.5">Total Keseluruhan</p>
-<div class="grid grid-cols-3 gap-2">
-<div class="bg-slate-100/80 dark:bg-slate-800/80 rounded-xl p-3 text-center"><div class="text-[11px] text-slate-500 dark:text-slate-400">Total Bulan</div><div id="rTotBln" class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">0</div></div>
-<div class="bg-slate-100/80 dark:bg-slate-800/80 rounded-xl p-3 text-center"><div class="text-[11px] text-slate-500 dark:text-slate-400">Total Minggu</div><div id="rTotMgg" class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">0</div></div>
-<div class="bg-slate-100/80 dark:bg-slate-800/80 rounded-xl p-3 text-center"><div class="text-[11px] text-slate-500 dark:text-slate-400">Total Hari</div><div id="rTotHr" class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">0</div></div>
-</div>
-</div>
-<hr class="border-slate-100 dark:border-slate-800">
-<div class="space-y-3 text-sm">
-<div class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-blue-600 mt-1.5 shrink-0"></span><div><div class="text-xs text-slate-500 dark:text-slate-400">Hari & Tanggal Lahir</div><div id="rLahir" class="font-semibold text-slate-900 dark:text-slate-100">-</div></div></div>
-<div class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-blue-600 mt-1.5 shrink-0"></span><div><div class="text-xs text-slate-500 dark:text-slate-400">Ulang Tahun Berikutnya</div><div id="rUltah" class="font-semibold text-slate-900 dark:text-slate-100">-</div></div></div>
-<div class="flex items-start gap-2.5 p-3 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-100 dark:border-teal-900/60"><span class="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400 mt-1.5 shrink-0"></span><div><div class="text-xs text-teal-700 dark:text-teal-300">Hitung Mundur Menuju Ulang Tahun</div><div id="rMundur" class="font-bold text-teal-800 dark:text-teal-200">-</div></div></div>
-</div>
-</div>
-</section>
-
-<!-- MENU 2: WAKTU -->
-<section id="secWaktu" class="hidden space-y-4 fade-slide-in">
-<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-4">
-<div>
-<h2 class="text-base font-bold text-blue-600 dark:text-blue-400">Konversi Jam ke Menit</h2>
-<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mendukung bilangan bulat maupun angka desimal (contoh: 2,5 jam).</p>
-</div>
-<div class="space-y-1.5">
-<label for="inJam" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Jumlah Jam</label>
-<div class="relative flex items-center">
-<input type="text" inputmode="decimal" id="inJam" placeholder="Contoh: 2 atau 1,5" class="w-full bg-slate-100/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-4 pr-14 py-3.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all">
-<span class="absolute right-4 text-xs font-bold text-slate-400">jam</span>
-</div>
-</div>
-<div class="space-y-1.5">
-<label for="inMenit" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Tambahan Menit (Opsional)</label>
-<div class="relative flex items-center">
-<input type="text" inputmode="decimal" id="inMenit" placeholder="Contoh: 30" class="w-full bg-slate-100/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-4 pr-16 py-3.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all">
-<span class="absolute right-4 text-xs font-bold text-slate-400">menit</span>
-</div>
-</div>
-<div id="errWaktu" class="hidden items-center gap-2.5 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900/80 text-red-700 dark:text-red-300 text-xs font-medium">
-<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-<span id="errWaktuTxt">Input waktu tidak valid.</span>
-</div>
-<div class="grid grid-cols-5 gap-2.5 pt-1">
-<button type="button" onclick="resetWaktu()" class="col-span-2 flex items-center justify-center gap-1.5 py-3.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold tracking-wide transition-all active:scale-95">
-<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-RESET
-</button>
-<button type="button" onclick="konversiWaktu()" class="col-span-3 py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold tracking-wide shadow-sm shadow-blue-600/25 transition-all active:scale-95">KONVERSI</button>
-</div>
-</div>
-
-<div id="cardWaktu" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-4 fade-slide-in">
-<div class="flex items-center justify-between gap-2">
-<h3 class="text-base font-bold text-blue-600 dark:text-blue-400">Hasil Konversi</h3>
-<button type="button" onclick="copyText(lastWaktu,'Hasil konversi waktu berhasil disalin!')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950 dark:hover:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs font-bold transition-all active:scale-95">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-SALIN HASIL
-</button>
-</div>
-<div class="bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 rounded-2xl p-5 text-center">
-<div class="text-[11px] font-bold tracking-wider text-blue-600/80 dark:text-blue-400 uppercase">Total Menit</div>
-<div id="rTotMnt" class="text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-blue-300 mt-1">0 Menit</div>
-</div>
-<div class="grid grid-cols-2 gap-2.5">
-<div class="bg-slate-100/80 dark:bg-slate-800/80 rounded-xl p-3.5 text-center"><div class="text-[11px] text-slate-500 dark:text-slate-400">Total Detik</div><div id="rTotDtk" class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">0 detik</div></div>
-<div class="bg-slate-100/80 dark:bg-slate-800/80 rounded-xl p-3.5 text-center"><div class="text-[11px] text-slate-500 dark:text-slate-400">Format Jam & Menit</div><div id="rFmtJm" class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">0 jam 0 menit</div></div>
-</div>
-</div>
+<div class="qex"><span class="qt">Contoh Cepat (Klik untuk menguji):</span><div class="chp-c" id="chps"></div></div>
 </section>
 </main>
-
-<nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
-<div class="max-w-lg mx-auto grid grid-cols-2 h-16">
-<button id="navUsia" onclick="switchMenu('usia')" type="button" class="flex flex-col items-center justify-center gap-1 text-blue-600 dark:text-blue-400 font-bold text-xs transition-colors">
-<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3m5-3v3m5-3v3M7 4h.01M12 4h.01M17 4h.01"/></svg>
-<span>Hitung Usia</span>
-</button>
-<button id="navWaktu" onclick="switchMenu('waktu')" type="button" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs transition-colors">
-<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-<span>Jam ke Menit</span>
-</button>
-</div>
-</nav>
-
-<div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
-<div class="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
-<svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-<span id="toastTxt">Berhasil disalin!</span>
-</div>
-</div>
-
+<footer>Berjalan 100% Offline &bull; Mode Terang &amp; Gelap</footer>
 <script>
-const $ = id => document.getElementById(id),
-      HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],
-      BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
-      KEY = 'kalkulator_serbaguna_tema',
-      html = document.documentElement;
-
-let lastUsia = '', lastWaktu = '', tTimer;
-
-// Tema
-const setTheme = d => { html.classList.toggle('dark', d); html.classList.toggle('light', !d); };
-try {
-    const s = localStorage.getItem(KEY);
-    setTheme(s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-} catch { setTheme(false); }
-
-$('btnTheme').onclick = () => {
-    const d = !html.classList.contains('dark');
-    setTheme(d);
-    try { localStorage.setItem(KEY, d ? 'dark' : 'light'); } catch {}
+(()=>{
+let last='H',cpStr='0 jam = 0 menit',tmr,dark=0;
+const $=id=>document.getElementById(id),
+hIn=$('hIn'),emIn=$('emIn'),mIn=$('mIn'),eMsg=$('eMsg'),eTxt=$('eTxt'),rPri=$('rPri'),rSec=$('rSec'),bCp=$('bCp'),cpTxt=$('cpTxt'),
+ex=[['1 jam 5 menit',1,'1','5'],['70 menit',0,'70'],['1,5 jam',1,'1,5',''],['90 menit',0,'90'],['150 menit',0,'150'],['1440 menit',0,'1440']],
+fmt=n=>Number.isInteger(n)?n.toLocaleString('id-ID'):(Math.round(n*1e4)/1e4).toLocaleString('id-ID',{maximumFractionDigits:4}),
+fIn=n=>String(Math.round(n*1e4)/1e4).replace('.',','),
+parse=v=>{
+  v=v.trim();
+  if(!v)return{ok:1,v:null};
+  if(v.includes('-'))return{ok:0,e:'Nilai tidak boleh negatif. Masukkan angka 0 atau lebih.'};
+  const n=v.replace(/,/g,'.');
+  if(!/^(\d+(\.\d*)?|\.\d+)$/.test(n))return{ok:0,e:'Karakter tidak valid. Hanya masukkan angka dan tanda desimal (, atau .).'};
+  const p=Number(n);
+  return(!Number.isFinite(p)||isNaN(p)||p<0)?{ok:0,e:'Angka tidak valid.'}:{ok:1,v:p};
+},
+setErr=(m,el)=>{
+  [hIn,emIn,mIn].forEach(i=>i.classList.remove('err'));
+  eMsg.classList.toggle('vis',!!m);
+  if(m){eTxt.textContent=m;el&&el.classList.add('err')}
+},
+hi=()=>{
+  const isH=last==='H';
+  hIn.classList.toggle('act',isH);emIn.classList.toggle('act',isH);mIn.classList.toggle('act',!isH);
+},
+toMin=()=>{
+  last='H';hi();
+  const vh=parse(hIn.value),ve=parse(emIn.value);
+  if(!vh.ok||!ve.ok){
+    setErr(!vh.ok?vh.e:ve.e,!vh.ok?hIn:emIn);
+    mIn.value='';rPri.textContent='-';rSec.textContent=`Perbaiki input pada kolom ${!vh.ok?'Jam':'Menit'}`;cpStr='';return;
+  }
+  setErr();
+  if(vh.v===null&&ve.v===null){
+    mIn.value='';rPri.textContent='0 jam = 0 menit';rSec.textContent='Ketik angka pada kolom di atas untuk mengonversi';cpStr='0 jam = 0 menit';return;
+  }
+  const h=vh.v||0,m=ve.v||0,tot=Math.round((h*60+m)*1e4)/1e4;
+  mIn.value=fIn(tot);
+  const p=[];
+  if(vh.v!==null&&h>0)p.push(fmt(h)+' jam');
+  if(ve.v!==null&&m>0)p.push(fmt(m)+' menit');
+  const ft=fmt(tot);
+  rPri.textContent=cpStr=ft+' menit';
+  rSec.textContent=`${p.length?p.join(' '):'0 jam'} = ${ft} menit`;
+},
+toHr=()=>{
+  last='M';hi();
+  const vm=parse(mIn.value);
+  if(!vm.ok){
+    setErr(vm.e,mIn);hIn.value=emIn.value='';rPri.textContent='-';rSec.textContent='Perbaiki input pada kolom Total Menit';cpStr='';return;
+  }
+  setErr();
+  if(vm.v===null){
+    hIn.value=emIn.value='';rPri.textContent='0 menit = 0 jam';rSec.textContent='Ketik angka pada kolom di atas untuk mengonversi';cpStr='0 menit = 0 jam';return;
+  }
+  const t=vm.v,dec=t/60,wh=Math.floor(dec),rem=Math.round((t%60)*1e4)/1e4;
+  hIn.value=fIn(wh);emIn.value=rem>0?fIn(rem):'0';
+  const fd=fmt(dec);
+  if(wh>0&&rem>0){
+    const txt=`${fmt(wh)} jam ${fmt(rem)} menit`;
+    rPri.textContent=cpStr=txt;rSec.textContent=`${fmt(t)} menit = ${txt} (atau ${fd} jam)`;
+  }else if(wh>0){
+    const txt=fmt(wh)+' jam';
+    rPri.textContent=cpStr=txt;rSec.textContent=`${fmt(t)} menit = ${txt}`;
+  }else{
+    rPri.textContent=fmt(rem)+' menit';rSec.textContent=`Atau ${fd} jam`;cpStr=fd+' jam';
+  }
 };
 
-// Navigasi
-function switchMenu(m) {
-    const u = m === 'usia';
-    $('secUsia').classList.toggle('hidden', !u);
-    $('secWaktu').classList.toggle('hidden', u);
-    const act = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm',
-          inact = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200',
-          bAct = 'flex flex-col items-center justify-center gap-1 text-blue-600 dark:text-blue-400 font-bold text-xs transition-colors',
-          bInact = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs transition-colors';
-    $('tabUsia').className = u ? act : inact;
-    $('tabWaktu').className = u ? inact : act;
-    $('navUsia').className = u ? bAct : bInact;
-    $('navWaktu').className = u ? bInact : bAct;
-}
-
-// Utilitas
-const fmtTgl = d => `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`,
-      fmtNum = (n, d = 2) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: d }).format(n);
-
-function showToast(msg) {
-    $('toastTxt').textContent = msg;
-    $('toast').classList.remove('opacity-0', 'translate-y-2');
-    clearTimeout(tTimer);
-    tTimer = setTimeout(() => $('toast').classList.add('opacity-0', 'translate-y-2'), 2400);
-}
-
-function copyText(txt, msg) {
-    if (!txt) return;
-    const t = document.createElement('textarea');
-    t.value = txt; t.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(t); t.select();
-    try { document.execCommand('copy'); showToast(msg); } catch { showToast('Gagal menyalin teks.'); }
-    t.remove();
-}
-
-const showErr = (box, txtEl, card, msg) => {
-    $(txtEl).textContent = msg;
-    $(box).classList.replace('hidden', 'flex');
-    $(card).classList.add('hidden');
-}, hideErr = box => $(box).classList.replace('flex', 'hidden');
-
-// Fitur 1: Hitung Usia
-(() => {
-    const now = new Date();
-    $('txtToday').textContent = `Tanggal hari ini: ${fmtTgl(now)}`;
-    $('inLahir').max = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-})();
-
-function openPicker() {
-    const el = $('inLahir');
-    try { el.showPicker ? el.showPicker() : el.focus(); } catch { el.focus(); }
-}
-
-function resetUsia() {
-    $('inLahir').value = '';
-    hideErr('errUsia');
-    $('cardUsia').classList.add('hidden');
-    lastUsia = '';
-}
-
-function hitungUsia() {
-    const val = $('inLahir').value;
-    if (!val) return showErr('errUsia', 'errUsiaTxt', 'cardUsia', 'Silakan pilih tanggal lahir terlebih dahulu.');
-    const [y, m, d] = val.split('-').map(Number),
-          lahir = new Date(y, m - 1, d),
-          now = new Date(),
-          today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (isNaN(lahir)) return showErr('errUsia', 'errUsiaTxt', 'cardUsia', 'Format tanggal lahir tidak valid.');
-    if (lahir > today) return showErr('errUsia', 'errUsiaTxt', 'cardUsia', 'Tanggal lahir tidak boleh berada di masa depan.');
-    hideErr('errUsia');
-
-    let thn = today.getFullYear() - lahir.getFullYear(),
-        bln = today.getMonth() - lahir.getMonth(),
-        hr = today.getDate() - lahir.getDate();
-    if (hr < 0) { bln--; hr += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
-    if (bln < 0) { thn--; bln += 12; }
-
-    const totHr = Math.floor((today - lahir) / 864e5),
-          totMgg = Math.floor(totHr / 7),
-          totBln = thn * 12 + bln,
-          lahirStr = fmtTgl(lahir);
-
-    const getUltah = yr => {
-        const k = new Date(yr, lahir.getMonth(), lahir.getDate());
-        return k.getMonth() !== lahir.getMonth() ? new Date(yr, lahir.getMonth() + 1, 0) : k;
-    };
-    let ultah = getUltah(today.getFullYear());
-    if (ultah < today) ultah = getUltah(today.getFullYear() + 1);
-    const ultahStr = fmtTgl(ultah),
-          hrMundur = Math.round((ultah - today) / 864e5);
-
-    let mundurStr = 'Selamat Ulang Tahun Hari Ini!';
-    if (hrMundur > 0) {
-        let mB = ultah.getMonth() - today.getMonth() + 12 * (ultah.getFullYear() - today.getFullYear()),
-            mH = ultah.getDate() - today.getDate();
-        if (mH < 0) { mB--; mH += new Date(ultah.getFullYear(), ultah.getMonth(), 0).getDate(); }
-        const p = [];
-        if (mB > 0) p.push(`${mB} bulan`);
-        if (mH > 0) p.push(`${mH} hari`);
-        mundurStr = `${p.join(' ')} (${fmtNum(hrMundur, 0)} hari lagi)`;
-    }
-
-    $('rThn').textContent = fmtNum(thn, 0);
-    $('rBln').textContent = fmtNum(bln, 0);
-    $('rHr').textContent = fmtNum(hr, 0);
-    $('rTotBln').textContent = `${fmtNum(totBln, 0)} bln`;
-    $('rTotMgg').textContent = `${fmtNum(totMgg, 0)} mgg`;
-    $('rTotHr').textContent = `${fmtNum(totHr, 0)} hr`;
-    $('rLahir').textContent = lahirStr;
-    $('rUltah').textContent = ultahStr;
-    $('rMundur').textContent = mundurStr;
-    $('cardUsia').classList.remove('hidden');
-
-    lastUsia = `Hasil Hitung Usia (Kalkulator Serbaguna):\n• Usia Saat Ini    : ${thn} Tahun, ${bln} Bulan, ${hr} Hari\n• Lahir Pada       : ${lahirStr}\n• Total Bulan      : ${fmtNum(totBln, 0)} bulan\n• Total Minggu     : ${fmtNum(totMgg, 0)} minggu\n• Total Hari       : ${fmtNum(totHr, 0)} hari\n• Ultah Berikutnya : ${ultahStr}\n• Hitung Mundur    : ${mundurStr}`;
-}
-
-// Fitur 2: Konversi Waktu
-['inJam', 'inMenit'].forEach(id => $(id).oninput = e => {
-    if (e.target.value.includes('-')) {
-        e.target.value = e.target.value.replace(/-/g, '');
-        showErr('errWaktu', 'errWaktuTxt', 'cardWaktu', 'Angka negatif tidak diperbolehkan.');
-    } else hideErr('errWaktu');
+ex.forEach(x=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='chip';b.textContent=x[0];
+  b.onclick=()=>{
+    if(x[1]){hIn.value=x[2];emIn.value=x[3];toMin();hIn.focus()}
+    else{mIn.value=x[2];toHr();mIn.focus()}
+  };
+  $('chps').appendChild(b);
 });
 
-function resetWaktu() {
-    $('inJam').value = $('inMenit').value = '';
-    hideErr('errWaktu');
-    $('cardWaktu').classList.add('hidden');
-    lastWaktu = '';
-}
-
-function konversiWaktu() {
-    const rJ = $('inJam').value.trim().replace(',', '.'),
-          rM = $('inMenit').value.trim().replace(',', '.');
-    if (!rJ && !rM) return showErr('errWaktu', 'errWaktuTxt', 'cardWaktu', 'Masukkan nilai jam atau menit terlebih dahulu.');
-    const j = rJ ? +rJ : 0, m = rM ? +rM : 0;
-    if (isNaN(j) || isNaN(m)) return showErr('errWaktu', 'errWaktuTxt', 'cardWaktu', 'Format angka tidak valid. Gunakan angka bulat atau desimal.');
-    if (j < 0 || m < 0) return showErr('errWaktu', 'errWaktuTxt', 'cardWaktu', 'Angka tidak boleh bernilai negatif.');
-    hideErr('errWaktu');
-
-    const totMnt = j * 60 + m,
-          totDtk = totMnt * 60,
-          dtkB = Math.round(totDtk),
-          jU = Math.floor(dtkB / 3600),
-          sD = dtkB % 3600,
-          mU = Math.floor(sD / 60),
-          dA = sD % 60,
-          fmtJm = `${fmtNum(jU, 0)} jam ${mU} menit${dA > 0 ? ` ${dA} detik` : ''}`,
-          mntStr = `${fmtNum(totMnt, 2)} Menit`,
-          dtkStr = `${fmtNum(totDtk, 2)} detik`;
-
-    $('rTotMnt').textContent = mntStr;
-    $('rTotDtk').textContent = dtkStr;
-    $('rFmtJm').textContent = fmtJm;
-    $('cardWaktu').classList.remove('hidden');
-
-    lastWaktu = `Hasil Konversi Waktu (Kalkulator Serbaguna):\n• Format Waktu : ${fmtJm}\n• Total Menit  : ${mntStr}\n• Total Detik  : ${dtkStr}`;
-}
+hIn.oninput=emIn.oninput=toMin;
+mIn.oninput=toHr;
+$('bSw').onclick=()=>{
+  if(last==='H'){mIn.value=hIn.value;toHr();mIn.focus()}
+  else{hIn.value=mIn.value;emIn.value='';toMin();hIn.focus()}
+};
+$('bCl').onclick=()=>{
+  hIn.value=emIn.value=mIn.value='';setErr();
+  rPri.textContent=cpStr='0 jam = 0 menit';rSec.textContent='Ketik angka pada kolom di atas untuk mengonversi';hIn.focus();
+};
+bCp.onclick=()=>{
+  if(!cpStr)return;
+  const t=document.createElement('textarea');
+  t.value=cpStr;t.style.cssText='position:fixed;left:-9999px';
+  document.body.appendChild(t);t.select();
+  try{
+    if(document.execCommand('copy')){
+      bCp.classList.add('ok');cpTxt.textContent='Tersalin!';
+      clearTimeout(tmr);tmr=setTimeout(()=>{bCp.classList.remove('ok');cpTxt.textContent='Salin Hasil'},2e3);
+    }
+  }catch(e){}
+  document.body.removeChild(t);
+};
+$('bTh').onclick=()=>{
+  dark=!dark;
+  document.body.classList.toggle('dark',dark);
+  $('iMn').style.display=dark?'none':'block';
+  $('iSn').style.display=dark?'block':'none';
+};
+hi();
+})();
 </script>
 </body>
 </html>
