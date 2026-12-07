@@ -103,7 +103,7 @@ tbody tr:last-child{border-bottom:none}tbody tr:hover{background:var(--bg-hover)
 <div><label for="inputBattery" class="field-label">🔋 Baterai (%)</label><input type="number" id="inputBattery" min="0" max="100" placeholder="Contoh: 85" inputmode="numeric" enterkeyhint="done" required class="form-control"></div>
 <div class="grid-2">
 <div><label for="inputCharging" class="field-label">⚡ Cas</label><select id="inputCharging" class="form-control"><option value="Yes">Yes</option><option value="No">No</option></select></div>
-<div><label for="inputConnection" class="field-label">🌐 Jenis Koneksi</label><select id="inputConnection" class="form-control"><option value="WiFi">WiFi</option><option value="Data">Data</option></select></div>
+<div><label for="inputConnection" class="field-label">🌐 Jenis Koneksi</label><select id="inputConnection" class="form-control"><option value="Default">Default</option><option value="WiFi">WiFi</option><option value="Data">Data</option></select></div>
 </div>
 <div class="action-grid">
 <button type="submit" id="btnSaveRecord" class="btn btn-primary py-3 px-3 text-sm"><span>💾</span><span>Simpan</span></button>
@@ -128,7 +128,7 @@ tbody tr:last-child{border-bottom:none}tbody tr:hover{background:var(--bg-hover)
 <div id="emptyState" class="hidden text-center" style="padding:2rem 0"><p class="text-sm" style="margin:0;color:var(--text-muted)">Belum ada catatan waktu pakai smartphone. Silakan tambahkan catatan di atas.</p></div>
 <div class="legend">
 <div class="font-semibold" style="color:var(--text-muted)">Keterangan Icon:</div>
-<div class="legend-list"><span><strong style="color:var(--text-heading)">No</strong> = Nomor urut</span><span>📅 Tanggal</span><span>⏳ Waktu</span><span>🔋 Baterai</span><span>⚡ Cas (Yes/No)</span><span>🌐 Koneksi (WiFi/Data)</span><span>🗑️ Hapus 1 data</span></div>
+<div class="legend-list"><span><strong style="color:var(--text-heading)">No</strong> = Nomor urut</span><span>📅 Tanggal</span><span>⏳ Waktu</span><span>🔋 Baterai</span><span>⚡ Cas (Yes/No)</span><span>🌐 Koneksi (Default/WiFi/Data)</span><span>🗑️ Hapus 1 data</span></div>
 </div>
 </section>
 </div>
@@ -528,14 +528,14 @@ function renderNow(){
   const frag=document.createDocumentFragment();
   sorted.forEach((it,i)=>{
     const tr=document.createElement('tr'),tm=(Number(it.hours)||0)*60+(Number(it.minutes)||0),bat=Number(it.battery)||0,
-          bc=bat<=20?'pill-red':bat<=50?'pill-amber':'pill-green',chg=it.charging==='Yes',wifi=it.connection==='WiFi';
+          bc=bat<=20?'pill-red':bat<=50?'pill-amber':'pill-green',chg=it.charging==='Yes',connection=it.connection||'Default';
     [
       {t:String(i+1),c:'text-center font-bold',cl:'var(--text-sub)'},
       {t:fmtDate(it.date),c:'font-semibold'},
       {t:`${tm} menit`,c:'font-bold text-blue'},
       {p:bc,t:`${bat}%`,cn:1},
       {p:chg?'pill-amber':'pill-slate',t:chg?'Yes':'No',cn:1},
-      {p:wifi?'pill-sky':'pill-purple',t:wifi?'WiFi':'Data',cn:1}
+      {p:connection==='WiFi'?'pill-sky':connection==='Data'?'pill-purple':'pill-slate',t:connection,cn:1}
     ].forEach(c=>{
       const td=document.createElement('td');
       if(c.c)td.className=c.c;if(c.cn)td.className='text-center';if(c.cl)td.style.color=c.cl;
@@ -565,8 +565,8 @@ E.form.onsubmit=e=>{
   if(br===''){E.bat.focus();return showToast('Silakan isi persentase baterai (0–100).','error');}
   const bv=parseInt(br,10);
   if(isNaN(bv)||bv<0||bv>100){E.bat.focus();return showToast('Baterai harus bernilai 0 hingga 100%.','error');}
-  records.push({id:'rec_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date:dv,hours:hv,minutes:mv,battery:bv,charging:E.chg.value==='Yes'?'Yes':'No',connection:E.con.value==='Data'?'Data':'WiFi',createdAt:Date.now()});
-  if(saveRecs()){schedRender();E.hrs.value=E.mins.value=E.bat.value='';E.chg.value='No';E.con.value='WiFi';showToast('Catatan waktu pakai berhasil disimpan!','success');}
+  records.push({id:'rec_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date:dv,hours:hv,minutes:mv,battery:bv,charging:E.chg.value==='Yes'?'Yes':'No',connection:E.con.value,createdAt:Date.now()});
+  if(saveRecs()){schedRender();E.hrs.value=E.mins.value=E.bat.value='';E.chg.value='No';E.con.value='Default';showToastst('Catatan waktu pakai berhasil disimpan!','success');}
 };
 
 E.tbody.onclick=e=>{
